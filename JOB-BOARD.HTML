@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Job Board Project</title>
+
+<!-- React CDN -->
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+
+<style>
+body {
+  font-family: Arial;
+  margin: 0;
+  background: #f4f4f4;
+}
+
+header {
+  background: #2c3e50;
+  color: white;
+  padding: 15px;
+  text-align: center;
+}
+
+nav button {
+  margin: 5px;
+  padding: 8px 12px;
+}
+
+.container {
+  padding: 20px;
+}
+
+.card {
+  background: white;
+  padding: 15px;
+  margin-bottom: 10px;
+  border-radius: 5px;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 8px;
+  margin: 5px 0;
+}
+
+button {
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  body {
+    font-size: 14px;
+  }
+}
+</style>
+</head>
+
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+
+function App() {
+  const [page, setPage] = React.useState("home");
+  const [jobs, setJobs] = React.useState([
+    { id: 1, title: "Software Developer", company: "Tech Corp", desc: "React & Node skills" },
+    { id: 2, title: "Data Analyst", company: "Data Inc", desc: "SQL & Python" }
+  ]);
+  const [search, setSearch] = React.useState("");
+
+  function addJob(job) {
+    setJobs([...jobs, job]);
+    alert("Job Posted Successfully");
+  }
+
+  return (
+    <>
+      <header>
+        <h1>Job Board Website</h1>
+        <nav>
+          <button onClick={() => setPage("home")}>Home</button>
+          <button onClick={() => setPage("jobs")}>Jobs</button>
+          <button onClick={() => setPage("employer")}>Employer</button>
+          <button onClick={() => setPage("candidate")}>Candidate</button>
+        </nav>
+      </header>
+
+      <div className="container">
+        {page === "home" && <Home />}
+        {page === "jobs" && <Jobs jobs={jobs} search={search} setSearch={setSearch} />}
+        {page === "employer" && <Employer addJob={addJob} />}
+        {page === "candidate" && <Candidate />}
+      </div>
+    </>
+  );
+}
+
+function Home() {
+  return (
+    <div>
+      <h2>Welcome</h2>
+      <p>Find jobs or hire the best candidates</p>
+    </div>
+  );
+}
+
+function Jobs({ jobs, search, setSearch }) {
+  return (
+    <div>
+      <h2>Job Listings</h2>
+      <input placeholder="Search jobs" onChange={e => setSearch(e.target.value)} />
+
+      {jobs.filter(j => j.title.toLowerCase().includes(search.toLowerCase()))
+        .map(job => (
+        <div className="card" key={job.id}>
+          <h3>{job.title}</h3>
+          <p>{job.company}</p>
+          <p>{job.desc}</p>
+          <button onClick={() => alert("Application Submitted & Email Sent!")}>
+            Apply
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Employer({ addJob }) {
+  const [title, setTitle] = React.useState("");
+  const [company, setCompany] = React.useState("");
+  const [desc, setDesc] = React.useState("");
+
+  function submit() {
+    addJob({ id: Date.now(), title, company, desc });
+    setTitle(""); setCompany(""); setDesc("");
+  }
+
+  return (
+    <div>
+      <h2>Employer Dashboard</h2>
+      <input placeholder="Job Title" value={title} onChange={e => setTitle(e.target.value)} />
+      <input placeholder="Company" value={company} onChange={e => setCompany(e.target.value)} />
+      <textarea placeholder="Description" value={desc} onChange={e => setDesc(e.target.value)} />
+      <button onClick={submit}>Post Job</button>
+    </div>
+  );
+}
+
+function Candidate() {
+  return (
+    <div>
+      <h2>Candidate Dashboard</h2>
+      <p>Upload resume and track applications</p>
+      <input type="file" />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+
+</body>
+</html>

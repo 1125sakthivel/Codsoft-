@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>E-Commerce Website</title>
+
+<style>
+body{font-family:Arial;margin:0;background:#f5f5f5}
+header{background:#2c3e50;color:white;padding:15px;text-align:center}
+nav button{margin:5px;padding:8px}
+.container{padding:20px}
+.card{
+  background:white;
+  padding:15px;
+  margin:10px auto;
+  border-radius:5px;
+  width:300px;
+  text-align:center
+}
+.card img{width:100%;height:150px;object-fit:cover}
+input{padding:8px;width:90%;margin:5px}
+button{padding:8px;cursor:pointer}
+.product-card{
+  display:inline-block;
+  width:200px;
+  margin:10px;
+  vertical-align:top;
+  background:white;
+  padding:10px;
+  border-radius:5px;
+  text-align:center
+}
+.product-card img{
+  width:100%;
+  height:150px;
+  object-fit:cover
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>E-Commerce Store</h1>
+<nav id="nav"></nav>
+</header>
+
+<div class="container" id="content"></div>
+
+<script>
+let users=[];
+let currentUser=null;
+let cart=[];
+
+/* MANY PRODUCTS */
+const products=[
+ {id:1,name:"Laptop",price:50000,image:"https://via.placeholder.com/200?text=Laptop"},
+ {id:2,name:"Mobile",price:20000,image:"https://via.placeholder.com/200?text=Mobile"},
+ {id:3,name:"Tablet",price:30000,image:"https://via.placeholder.com/200?text=Tablet"},
+ {id:4,name:"Headphones",price:2500,image:"https://via.placeholder.com/200?text=Headphones"},
+ {id:5,name:"Smart Watch",price:4000,image:"https://via.placeholder.com/200?text=Watch"},
+ {id:6,name:"Shoes",price:3000,image:"https://via.placeholder.com/200?text=Shoes"},
+ {id:7,name:"T-Shirt",price:1200,image:"https://via.placeholder.com/200?text=T-Shirt"},
+ {id:8,name:"Jeans",price:2500,image:"https://via.placeholder.com/200?text=Jeans"},
+ {id:9,name:"Backpack",price:1800,image:"https://via.placeholder.com/200?text=Bag"},
+ {id:10,name:"Camera",price:45000,image:"https://via.placeholder.com/200?text=Camera"},
+ {id:11,name:"Keyboard",price:1500,image:"https://via.placeholder.com/200?text=Keyboard"},
+ {id:12,name:"Mouse",price:800,image:"https://via.placeholder.com/200?text=Mouse"}
+];
+
+function updateNav(){
+ let nav="";
+ if(currentUser){
+   nav+=`Welcome, ${currentUser.username} |
+         <button onclick="showProducts()">Products</button>
+         <button onclick="showCart()">Cart (${cart.length})</button>
+         <button onclick="logout()">Logout</button>`;
+ }else{
+   nav+=`
+     <button onclick="showLogin()">Login</button>
+     <button onclick="showRegister()">Register</button>`;
+ }
+ document.getElementById("nav").innerHTML=nav;
+}
+
+function showRegister(){
+ document.getElementById("content").innerHTML=`
+ <div class="card">
+   <h2>Register</h2>
+   <input id="ruser" placeholder="Username">
+   <input id="rpass" type="password" placeholder="Password">
+   <button onclick="register()">Register</button>
+ </div>`;
+}
+
+function register(){
+ let u=document.getElementById("ruser").value;
+ let p=document.getElementById("rpass").value;
+ users.push({username:u,password:p});
+ alert("Registered successfully");
+ showLogin();
+}
+
+function showLogin(){
+ document.getElementById("content").innerHTML=`
+ <div class="card">
+   <h2>Login</h2>
+   <input id="luser" placeholder="Username">
+   <input id="lpass" type="password" placeholder="Password">
+   <button onclick="login()">Login</button>
+ </div>`;
+}
+
+function login(){
+ let u=document.getElementById("luser").value;
+ let p=document.getElementById("lpass").value;
+ let user=users.find(x=>x.username===u && x.password===p);
+ if(user){
+   currentUser=user;
+   alert("Login successful");
+   updateNav();
+   showProducts();
+ }else{
+   alert("Invalid login");
+ }
+}
+
+function logout(){
+ currentUser=null;
+ cart=[];
+ updateNav();
+ showLogin();
+}
+
+function showProducts(){
+ let html=`
+ <h2>Products</h2>
+ <input placeholder="Search products..." onkeyup="searchProduct(this.value)">
+ <div id="plist"></div>`;
+ document.getElementById("content").innerHTML=html;
+ displayProducts(products);
+}
+
+function displayProducts(list){
+ let html="";
+ list.forEach(p=>{
+   html+=`
+   <div class="product-card">
+     <img src="${p.image}">
+     <h4>${p.name}</h4>
+     <p>₹${p.price}</p>
+     <button onclick="addCart(${p.id})">Add to Cart</button>
+   </div>`;
+ });
+ document.getElementById("plist").innerHTML=html;
+}
+
+function searchProduct(txt){
+ const f=products.filter(p=>p.name.toLowerCase().includes(txt.toLowerCase()));
+ displayProducts(f);
+}
+
+function addCart(id){
+ if(!currentUser){
+   alert("Please login first");
+   return;
+ }
+ const product=products.find(p=>p.id===id);
+ cart.push(product);
+ updateNav();
+ alert("Added to cart");
+}
+
+function showCart(){
+ let html="<h2>Your Cart</h2>";
+ let total=0;
+ if(cart.length===0){
+   html+="<p>Cart is empty</p>";
+ }else{
+   cart.forEach(c=>{
+     html+=`<p>${c.name} - ₹${c.price}</p>`;
+     total+=c.price;
+   });
+   html+=`<h3>Total: ₹${total}</h3>
+          <button onclick="checkout()">Checkout</button>`;
+ }
+ document.getElementById("content").innerHTML=html;
+}
+
+function checkout(){
+ alert("Payment successful");
+ cart=[];
+ showProducts();
+}
+
+updateNav();
+showLogin();
+</script>
+
+</body>
+</html>

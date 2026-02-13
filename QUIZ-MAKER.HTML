@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Online Quiz Maker</title>
+
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+
+<style>
+body{font-family:Arial;margin:0;background:#f4f4f4}
+header{background:#4a69bd;color:white;padding:15px;text-align:center}
+button{padding:8px;margin:5px}
+.container{padding:20px}
+.card{background:white;padding:15px;margin:10px 0}
+</style>
+</head>
+
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+
+function App(){
+  const [page,setPage]=React.useState("home");
+  const [quiz,setQuiz]=React.useState(null);
+
+  return(
+    <div>
+      <header>
+        <h1>Online Quiz Maker</h1>
+        <button onClick={()=>setPage("home")}>Home</button>
+        <button onClick={()=>setPage("create")}>Create</button>
+        <button onClick={()=>setPage("take")}>Take</button>
+      </header>
+
+      <div className="container">
+        {page==="home" && <h2>Welcome to Quiz App</h2>}
+        {page==="create" && <Create setQuiz={setQuiz}/>}
+        {page==="take" && quiz && <Take quiz={quiz}/>}
+      </div>
+    </div>
+  )
+}
+
+function Create({setQuiz}){
+  const [q,setQ]=React.useState("");
+  const [a,setA]=React.useState("");
+  const [b,setB]=React.useState("");
+  const [c,setC]=React.useState("");
+  const [d,setD]=React.useState("");
+  const [correct,setCorrect]=React.useState("0");
+
+  function save(){
+    setQuiz({q,options:[a,b,c,d],correct});
+    alert("Quiz saved");
+  }
+
+  return(
+    <div className="card">
+      <input placeholder="Question" onChange={e=>setQ(e.target.value)}/>
+      <input placeholder="Option1" onChange={e=>setA(e.target.value)}/>
+      <input placeholder="Option2" onChange={e=>setB(e.target.value)}/>
+      <input placeholder="Option3" onChange={e=>setC(e.target.value)}/>
+      <input placeholder="Option4" onChange={e=>setD(e.target.value)}/>
+      <select onChange={e=>setCorrect(e.target.value)}>
+        <option value="0">Correct Option1</option>
+        <option value="1">Correct Option2</option>
+        <option value="2">Correct Option3</option>
+        <option value="3">Correct Option4</option>
+      </select>
+      <button onClick={save}>Save Quiz</button>
+    </div>
+  )
+}
+
+function Take({quiz}){
+  const [sel,setSel]=React.useState(null);
+  const [result,setResult]=React.useState("");
+
+  function check(){
+    if(sel==quiz.correct) setResult("Correct");
+    else setResult("Wrong");
+  }
+
+  return(
+    <div className="card">
+      <h3>{quiz.q}</h3>
+      {quiz.options.map((o,i)=>
+        <div key={i}>
+          <input type="radio" name="r" onChange={()=>setSel(i)}/> {o}
+        </div>
+      )}
+      <button onClick={check}>Submit</button>
+      <h3>{result}</h3>
+    </div>
+  )
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+
+</body>
+</html>
